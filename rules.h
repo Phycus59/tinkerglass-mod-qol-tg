@@ -38,6 +38,12 @@ enum {
 #define QOL_NOTE_ANALOG_FAILED_KIND      8
 #define QOL_NOTE_ANALOG_FAILED_CODE      12
 
+/* O4 camera calibration error ("Erreur d'étalonnage de la caméra" on a French UI), captured
+ * with log_debug=1 on fw 01.00.1600. DJI raises it at level 4 and keeps it on screen after an
+ * O4 camera swap, so it is matched by exact ID before the level gate (hide_cal_error only). */
+#define QOL_NOTE_O4_CAM_CAL_KIND 7168
+#define QOL_NOTE_O4_CAM_CAL_CODE 523
+
 /* High-severity MxNotificationNotification level (+0x78): never suppress critical alerts */
 #define QOL_NOTE_LEVEL_CRITICAL 3
 
@@ -170,6 +176,13 @@ static inline int qol_note_hidden_ex(unsigned cfg, int source, int kind, int cod
     if ((kind == QOL_NOTE_ANALOG_CONNECTING_KIND && code == QOL_NOTE_ANALOG_CONNECTING_CODE) ||
         (kind == QOL_NOTE_ANALOG_FAILED_KIND && code == QOL_NOTE_ANALOG_FAILED_CODE))
         return 0;
+
+    /* O4 camera calibration error: language-independent exact ID, opt-in via hide_cal_error.
+     * Requires "cam" in a caption too, so a reused (kind, code) pair cannot hide anything else. */
+    if ((cfg & QOL_HIDE_CAL_ERROR) &&
+        kind == QOL_NOTE_O4_CAM_CAL_KIND && code == QOL_NOTE_O4_CAM_CAL_CODE &&
+        (qol_contains_ci(line, "cam") || qol_contains_ci(toast, "cam")))
+        return 1;
 
     /* Never hide highest-severity notifications regardless of language or text */
     if (level >= QOL_NOTE_LEVEL_CRITICAL) return 0;

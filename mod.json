@@ -32,7 +32,7 @@
       "label": "Hide camera calibration errors",
       "default": false,
       "live": true,
-      "help": "Suppresses persistent camera, vision sensor, and gimbal calibration banners and popups (common after swapping O4 cameras or repairs). Compass, IMU, RC calibration, and active calibration progress/results are never hidden. English/German captions. Applies at once."
+      "help": "Suppresses persistent camera, vision sensor, and gimbal calibration banners and popups (common after swapping O4 cameras or repairs), including the O4 camera calibration error by its ID in any language. Compass, IMU, RC calibration, and active calibration progress/results are never hidden. Other captions: English/German. Applies at once."
     },
     "hide_geo_warnings": {
       "type": "bool",
