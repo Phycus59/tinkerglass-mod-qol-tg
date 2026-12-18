@@ -22,6 +22,7 @@ All toggles are live under **More → tinkerglass → Mods → Quality of Life**
 | `hide_osd_aircraft` | off | Hides DJI's stock aircraft battery, flight mode icon (`MxBindableIndexedImage`), HSI (`DuHSIIndicatorView`), telemetry, and obstacle layer so Betaflight Canvas Mode OSD stays clean. |
 | `hide_osd_guides` | off | Hides DJI's stock safety frame (`DuSafetyFrameSafetyFrameView`) and auxiliary grid lines (`DuOSDAuxiliaryLineView`) while leaving the low-signal arrows untouched. |
 | `log_debug` | off | Logs each unique DJI notification (`src`, `kind`, `code`, `level`, caption) and OSD/dialog class name once to the tinkerglass log for troubleshooting or adding language-independent IDs. |
+| `fcc` | Auto | FCC mode **Auto / Off / On**, without touching a file of DJI's. Each time the drone links, the stock UI looks for the marker file `ham_cfg_support` on the card and in `/factory_data` and sends the answer to the radio and the drone; this answers both lookups (On: both are there; Off: neither; Auto: the real answer) and, while Off, turns the "FCC on" that the stock UI still remembers into "off" in its message (a 0 is never made a 1). Auto follows the marker files live: removing one turns FCC off at the next link. Applies when the drone reconnects. **FCC transmit power exceeds CE limits: use it only where your local radio rules allow it.** |
 
 ## Safety & Limits
 
@@ -29,6 +30,7 @@ All toggles are live under **More → tinkerglass → Mods → Quality of Life**
 - **Language note:** Notification caption matching currently targets English and German strings and defaults to off. `rules.h` already supports exact `(source, kind, code)` matching (`NOTE_SOURCE` at `+0x7c`); language-independent IDs can be added as they are captured with `log_debug=1` on hardware.
 - **Opacity-only OSD suppression:** Hidden OSD views and diopter overlays only have their opacity set to `0` (`bgsupp.h`), never their visibility, so DJI's focus tree stays intact and turning a toggle off restores the exact stock opacity.
 - **Coexistence:** Leaves `analog`'s connection/no-signal notifications (`(6, 16)` and `(8, 12)`) untouched and chains cleanly onto `core.display`'s `double_tap` GOT hook. Note that if both `qol` and `analog` suppress the same view or hold `stay_awake` simultaneously, turning one off while the other holds it may require a tick to re-apply.
+- **FCC:** the setting is the only thing that decides; the marker files are never created, changed or removed. Not yet tried on the goggles by this change (the hooks are tested on the host against pretended DJI functions).
 - **Graceful fallback:** Each subsystem resolves its symbols independently; if a symbol is missing on another firmware, only that toggle stays inactive without affecting `dji_glasses`.
 
 ## Build and test
